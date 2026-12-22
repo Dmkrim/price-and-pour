@@ -2,7 +2,7 @@
 (function (root) {
   var M = root.Engine ? root.Engine.money : function (x) { return '$' + x; };
   var T = root.TEXTS = {
-    app: 'Price & Pour', version: 'V01',
+    app: 'Price & Pour', version: 'V01.1',
     loc: ['Home Street', 'City Park', 'Beach', 'Stadium', 'Farmers Market', 'Shopping Street', 'Food Court', 'Business District', 'Festival', 'Lemon Tower'],
     days: [
       ['Your first cup', 'Grandma: "My stand and my recipe are yours now. Set a price!"', 'Most people here pay more than one dollar.'],
