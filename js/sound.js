@@ -20,10 +20,10 @@
     { bpm: 104, ch: [[261, 329, 392], [220, 261, 329], [174, 220, 261], [196, 246, 293]], m: [784, 0, 659, 784, 880, 0, 784, 0, 659, 0, 587, 659, 523, 0, 0, 0, 698, 0, 659, 698, 880, 0, 698, 0, 587, 0, 659, 587, 493, 0, 0, 0] },
     { bpm: 92, ch: [[293, 369, 440], [246, 293, 369], [196, 246, 293], [220, 277, 329]], m: [880, 0, 0, 740, 880, 0, 988, 0, 740, 0, 0, 659, 587, 0, 0, 0, 587, 0, 659, 740, 784, 0, 740, 659, 554, 0, 659, 0, 880, 0, 0, 0] }
   ];
-  function sched() { if (!A || !on.music || A.state !== 'running') return; var s = SONG[song], st = 30 / s.bpm; if (next < A.currentTime) next = A.currentTime + 0.06; while (next < A.currentTime + 0.35) { var i = beat % 32, c = s.ch[Math.floor(i / 8)]; if (s.m[i]) tone(s.m[i], next, 0.28, 'triangle', 0.5, 0, mg); if (i % 4 === 0) tone(c[0] / 2, next, 0.36, 'sine', 0.8, 0, mg); if (i % 2 === 1) { tone(c[1], next, 0.12, 'triangle', 0.22, 0, mg); tone(c[2], next, 0.12, 'triangle', 0.22, 0, mg); } if (i % 4 === 2) noise(next, 0.05, 6000, 1, 0.25, 0, mg); beat++; next += st; } }
+  function sched() { if (!A || !on.music || A.state !== 'running') return; var s = SONG[song % 2], up = [1, 1, 1.122, 1.122, 0.944, 1.059, 1.189, 0.891, 1.26, 1][song], st = 30 / (s.bpm + [0, 0, -6, 14, 4, 8, 10, -4, 18, 6][song]); if (next < A.currentTime) next = A.currentTime + 0.06; while (next < A.currentTime + 0.35) { var i = beat % 32, c = s.ch[Math.floor(i / 8)]; if (s.m[(i + (song > 1 ? song * 4 : 0)) % 32]) tone(s.m[(i + (song > 1 ? song * 4 : 0)) % 32] * up, next, 0.28, 'triangle', 0.5, 0, mg); if (i % 4 === 0) tone(c[0] / 2 * up, next, 0.36, 'sine', 0.8, 0, mg); if (i % 2 === 1) { tone(c[1] * up, next, 0.12, 'triangle', 0.22, 0, mg); tone(c[2] * up, next, 0.12, 'triangle', 0.22, 0, mg); } if (i % 4 === 2) noise(next, 0.05, 6000, 1, 0.25, 0, mg); beat++; next += st; } }
   window.Snd = {
     unlock: function () { init(); if (A && !timer) { timer = setInterval(sched, 120); } }, play: function (n) { if (!A || !on.sound || !FX[n]) return; try { FX[n](A.currentTime + 0.005); } catch (e) {} },
-    song: function (i) { song = i % SONG.length; }, set: function (k, v) { on[k] = v; if (A) { mg.gain.value = on.music ? 0.16 : 0; sg.gain.value = on.sound ? 0.5 : 0; } },
+    song: function (i) { song = i % 10; }, set: function (k, v) { on[k] = v; if (A) { mg.gain.value = on.music ? 0.16 : 0; sg.gain.value = on.sound ? 0.5 : 0; } },
     vib: function (p) { if (on.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }, sleep: function (b) { if (A) b ? A.suspend() : A.resume(); }
   };
 })();
