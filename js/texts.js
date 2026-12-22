@@ -2,7 +2,7 @@
 (function (root) {
   var M = root.Engine ? root.Engine.money : function (x) { return '$' + x; };
   var T = root.TEXTS = {
-    app: 'Price & Pour', version: 'V02',
+    app: 'Price & Pour', version: 'V03',
     loc: ['Home Street', 'City Park', 'Beach', 'Stadium', 'Farmers Market', 'Shopping Street', 'Food Court', 'Business District', 'Festival', 'Lemon Tower'],
     days: [
       ['Your first cup', 'Grandma: "My stand and my recipe are yours now. Set a price!"', 'Most people here pay more than one dollar.'],
@@ -115,7 +115,7 @@
       if (g.profit < 1) return 'Do not lose more than ' + M(-g.profit);
       return 'Earn ' + M(g.profit) + (alt ? ' (' + alt[0] + ': ' + M(alt[1].profit) + ')' : ' profit');
     },
-    weather: { sunny: 'Sunny', hot: 'Very hot', cloudy: 'Cloudy', rain: 'Rain' },
+    weather: { sunny: 'Sunny', hot: 'Very hot', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow' },
     cards: {
       profit: ['Profit', 'coins', 'Profit is what stays in your hand: the money from sales minus everything you paid.'],
       stock: ['Stock', 'cups', 'Stock is what you prepare before you sell. Too much is waste. Too little is lost sales.'],
@@ -138,6 +138,14 @@
       happy: ['Happy hour', 'clock', 'A lower price only in the slow time brings new buyers and keeps the good price for the rest.'],
       grow: ['Growth', 'stand', 'Growing is good when each new stand earns more than it costs. Bigger is not always better.'],
       plan: ['A good plan', 'target', 'Judge a decision by what you knew before, not only by how it ended.'],
+      waste: ['Waste', 'trash', 'A cup in the bin took your money and gave nothing back. Plan for real buyers, not for hope.'],
+      segment: ['Customer groups', 'crowd', 'Different groups pay different prices. Often it is better to choose one group than to please everybody.'],
+      peak: ['Peak demand', 'hot', 'Sometimes many people want the same thing at once. Then a fair, higher price works.'],
+      idle: ['Idle time', 'clock', 'People and machines cost money also when nothing happens. Pay for help only when you need it.'],
+      margin: ['Margin', 'coins', 'Margin is what one sale leaves you: price minus cost. A small margin needs many sales.'],
+      pricewar: ['Price war', 'rocco', 'Two sellers go lower and lower until nobody earns. Look for another way to be better.'],
+      fixed: ['Fixed cost', 'rent', 'Rent is the same with one cup or a hundred. It changes your profit, but not your best price.'],
+      simple: ['Keep it simple', 'check', 'Every extra thing must earn more than it costs. Sometimes the simple plan wins.'],
       ads: ['Advertising', 'flyer', 'Advertising brings more people. It must earn more than it costs. It does not make people pay more.']
     },
     /* names of the choices. t = title, n = names, s = small line */
@@ -178,7 +186,7 @@
       phone: { title: 'Real life: Omar\'s phone repair', icon: 'phone', who: 'Omar repairs phone screens. One new screen costs him $30. His customers pay between $20 and $100.', ask: 'Which price would you set for one repair?', end: 'Some people say no at the best price, and that is fine. Selling to everyone earns less.', today: 'Try it today: ask three people what they would pay for the same thing. Compare the answers.' }
     },
     model: 'This is a simple model. Real customers are harder to predict, so always test your price in real life.',
-    how: [['price', 'Morning', 'Set your price and how many cups to prepare.'], ['hand', 'The day', 'Tap to squeeze lemons faster. Tap the gold coin and chase the dog.'], ['coins', 'Evening', 'See your sales, your costs and your profit.'], ['beam', 'Crowd Line', 'Drag the golden beam. Find the price with the most profit: the sweet spot.'], ['rewind', 'Rewind', 'From day 12: turn back the day, change one thing and compare.'], ['shop', 'Upgrades', 'Buy better things for your stand. Look at the number first: some are a bad deal.'], ['star', 'Stars', 'One for the goal, one for a good price, one for good stock.']],
+    how: [['price', 'Morning', 'Set your price and how many cups to prepare.'], ['hand', 'The day', 'Tap "Serve faster!" to fill up to 3 glasses. The next people get them at once, and some give a tip.'], ['coins', 'Evening', 'See your sales, your costs and your profit.'], ['beam', 'Crowd Line', 'Drag the golden beam. Find the price with the most profit: the sweet spot.'], ['rewind', 'Rewind', 'From day 12: turn back the day, change one thing and compare.'], ['shop', 'Upgrades', 'Buy better things for your stand. Look at the number first: some are a bad deal.'], ['daily', 'Every day', 'Water your tree, open a gift, check the lemon price and play the Day of the Day.'], ['star', 'Stars', 'One for the goal, one for a good price, one for good stock.']],
     reasons: { price: 'too expensive', soldout: 'sold out', line: 'line too long', rocco: 'went to Rocco' },
     up: { stand: ['Better stand', 'stand', 'People pay {n}% more'], sign: ['Big sign', 'price', '{n}% more people'], umbrella: ['Umbrellas', 'umbrella', 'In rain {n}% of the people still come'], juicer: ['Fast juicer', 'lemon', 'You serve {n}% faster'], cooler: ['Ice cooler', 'ice', 'Ice costs {n}% less'], music: ['Speakers', 'sound', '{n} more people wait in line'], helper: ['Own helper', 'person', 'You serve {n}% faster'], decor: ['Flowers', 'flower', 'People pay {n}% more'], duck: ['Golden duck', 'trophy', '0 more people. It only looks funny'], straw: ['Giant straw', 'cup', '0% more profit. But what a straw!'] }
   };

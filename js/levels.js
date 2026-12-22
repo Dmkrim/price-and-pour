@@ -24,7 +24,7 @@
     { people: 56, lo: 1.0, hi: 4.5, cost: 1.75, weather: 'cloudy', hint: 0, luck: 0.07, ads: [{ cost: 0, people: 0 }, { cost: 14, people: 14 }, { cost: 28, people: 24 }], goal: { k: 0.78 } },
     { people: 48, lo: 1.0, hi: 5.0, cost: 1.00, hint: 0, luck: 0.05, ads: [{ cost: 0, people: 0 }, { cost: 10, people: 14 }, { cost: 30, people: 20 }], goal: { type: 'rocco' }, rocco: { price: 4.00, cost: 0.75 }, boss: 1, crowdLine: 'full' }
   ];
-  L.slice(0, 6).forEach(function (d) { d.serve = 1.6; }); L.slice(6, 8).forEach(function (d) { d.serve = 1.1; });
+  L.slice(0, 6).forEach(function (d) { d.serve = 1.6; d.together = 4; }); L.slice(6, 8).forEach(function (d) { d.serve = 1.1; });
   var F0 = { cost: 0, people: 0 }, B = ['Beach', 0];
   function A() { L.push.apply(L, arguments); }
   /* 21-30 Beach: ice and forecast */
@@ -122,6 +122,7 @@
     { people: 36, lo: 3.0, hi: 9.0, cost: 2.25, ads: SD(40, 16, 95, 30), rival: { price: 4.50, q: 0 }, recipes: RC(.5, .2, 1.25, .3), rent: 25, hint: 0, luck: .04, maxPrice: 12, goal: { k: .68 } },
     { people: 38, lo: 3.0, hi: 10., cost: 1.75, ads: SD(45, 18, 75, 32), recipes: RC(.5, .15, 1.5, .25), rent: 30, hint: 0, luck: .03, maxPrice: 13, goal: { type: 'rocco' }, rocco: { price: 8.25, cost: 1.75 }, boss: 1, crowdLine: 'full' });
   L.slice(30, 40).forEach(function (d) { d.maxLine = 4; if (d.rushes) { d.serve *= 1.12; d.rushes.forEach(function (r) { r[2] = r[2] + 0.15; }); } });
+  var CX = { 4: 'waste', 14: 'segment', 15: 'peak', 34: 'idle', 52: 'margin', 62: 'pricewar', 78: 'fixed', 88: 'simple' }; Object.keys(CX).forEach(function (k) { L[k - 1].card = L[k - 1].card || CX[k]; });
   L.forEach(function (d, i) { d.id = i + 1; d.loc = Math.floor(i / 10) + 1; d.weather = d.weather || 'sunny'; d.crowdLine = d.crowdLine || 'short'; d.goal.type = d.goal.type || 'profit'; });
   root.LEVELS = L;
   root.CASES = { 10: { id: 'hair', people: 40, lo: 10, hi: 50, cost: 10, maxPrice: 60, step: 1 }, 20: { id: 'phone', people: 50, lo: 20, hi: 100, cost: 30, maxPrice: 110 },

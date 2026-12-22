@@ -10,7 +10,8 @@
   var STEP = 0.25, DAY = 50, ARRIVE_FROM = 2.5, ARRIVE_TO = 45, MAX_LINE = 6, SERVE = 0.85, BANK = 3;
   var WEATHER = {
     sunny:  { people: 1.00, pay: 1.00, ice: [0.90, 1.03, 1.05] }, hot:    { people: 1.25, pay: 1.20, ice: [0.78, 0.96, 1.10] },
-    cloudy: { people: 0.80, pay: 0.92, ice: [1.00, 1.01, 0.95] }, rain:   { people: 0.55, pay: 0.85, ice: [1.02, 0.96, 0.88] }
+    cloudy: { people: 0.80, pay: 0.92, ice: [1.00, 1.01, 0.95] }, rain:   { people: 0.55, pay: 0.85, ice: [1.02, 0.96, 0.88] },
+    snow:   { people: 0.60, pay: 0.90, ice: [1.05, 0.92, 0.82] }
   };
   var OPTS = ['ad', 'ice', 'rec', 'help', 'bulk', 'menu', 'order'];
   function rng(seed) { var a = (seed * 2654435761) >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -60,6 +61,8 @@
     var s = a.slice().sort(function (x, y) { return x.kk - y.kk; }), burst = day.rush || day.rushes || day.slow;
     s.forEach(function (c, i) { c.at = ARRIVE_FROM + (ARRIVE_TO - ARRIVE_FROM) * (burst ? c.kk : 0.7 * (i + 0.5) / s.length + 0.3 * c.kk); });
     s.sort(function (x, y) { return x.at - y.at; });
+    /* first days: people come in small groups, so there is a short line and fast hands are useful */
+    if (day.together) s.forEach(function (c, i) { var g = Math.floor(i / day.together), k = Math.ceil(s.length / day.together); c.at = ARRIVE_FROM + (ARRIVE_TO - ARRIVE_FROM) * (g + 0.35) / k + (i % day.together) * 0.45; });
     if (day.quick) { var hi = s.reduce(function (m, c) { return c.top > m.top ? c : m; }, s[0]), at = hi.at; hi.at = s[0].at; s[0].at = at; hi.at = 2.2; s.sort(function (x, y) { return x.at - y.at; }); }
     return s;
   }
