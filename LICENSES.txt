@@ -1,6 +1,6 @@
 Price & Pour uses these free works:
 
-1. 3D people and body movements: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox). Changed for this game: fewer triangles, smaller pictures, new colors for Grandma and Rocco.
+1. 3D people, body movements and the beagle dog: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox). Changed for this game: fewer triangles, smaller pictures, new colors for Grandma and Rocco.
 
 MIT License
 
@@ -235,3 +235,36 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+4. Houses, shops, school, apartment, grocery store, fountain, playground, lamp post, mailbox, fire hydrant, telephone pole, car and bus: Gazebo Models (https://github.com/osrf/gazebo_models)
+Copyright 2012 Nathan Koenig. Authors of the models: Nate Koenig, Cole Biesemeyer.
+Licence: Creative Commons Attribution 3.0 Unported (https://creativecommons.org/licenses/by/3.0/)
+Changes made for this game: new size, smaller pictures, new car colors, lights in the windows at night. The authors do not endorse this game.
+
+5. Trees: EZ-Tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree)
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Bark pictures in EZ-Tree: Poly Haven (https://polyhaven.com, CC0) and TextureCan (https://www.texturecan.com, CC0).
+
+6. Everything else (stand, ground, sky, sea, towers, stadium, tents, icons, sounds, texts) was made for HiProgress.
