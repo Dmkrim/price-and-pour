@@ -3,7 +3,7 @@
   'use strict';
   var E = Engine, W = World, T = TEXTS, M = E.money, $ = function (s) { return document.querySelector(s); };
   var KEY = 'pricepour1', S = load(), G = null, screen = '', fast = 1, paused = false, frame = 0, guard = false, SKN = { cost: 'Cost', demand: 'Demand', stock: 'Stock', ads: 'Advertising', comp: 'Competition' };
-  function fresh() { return { day: 1, stars: {}, best: {}, tries: {}, cash: 20, rep: 50, skill: { cost: 0, demand: 0, stock: 0, ads: 0, comp: 0 }, cards: [], cases: {}, snd: 1, mus: 1, vib: 1, name: '', av: 0, all: 0, seen: {}, up: {}, endless: 0, expert: 0, xstars: {}, tower: 0, d: null }; }
+  function fresh() { return { day: 1, stars: {}, best: {}, tries: {}, cash: 20, rep: 50, skill: { cost: 0, demand: 0, stock: 0, ads: 0, comp: 0 }, cards: [], cases: {}, snd: 1, mus: 1, vib: 1, name: '', av: 0, all: 0, seen: {}, up: {}, endless: 0, expert: 0, xstars: {}, tower: 0, d: null, ver: '' }; }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.day) return Object.assign(fresh(), s); } catch (e) {} return fresh(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -82,7 +82,7 @@
   A.reset = function () { modal(ic('trash', 80) + '<h2>Start again?</h2><p>Your stars, money and cards on this phone will be deleted.</p><div class="row">' + btn('close', 'Keep my game', 'mint') + btn('reset2', 'Delete', 'red') + '</div>'); };
   A.reset2 = function () { S = fresh(); save(); sets(); top(); DU.look(); DU.badge(); A.home(); };
   A.how = function () { flat('how', 'How to play', 'quest', T.how.map(function (x) { return '<div class="panel hrow">' + ic(x[0], 58) + '<div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '<p class="note">' + T.model + '</p>'); };
-  A.about = function () { flat('about', 'About', 'info', '<div class="panel center"><img class="spin" data-a="coin5" src="img/coin.webp" width="130" height="130" alt=""><h2>Price &amp; Pour Lemonade Stand</h2><p>Version ' + T.version + '. Made by HiProgress.</p><p>Find the best price. Learn supply and demand while you play.</p><p class="note">' + T.model + '</p><p class="note">People and dogs: Microsoft Rocketbox (MIT). Houses, shops and cars: Gazebo models by Nate Koenig, Cole Biesemeyer and others (CC BY 3.0, changed). Trees: EZ-Tree by Daniel Greenheck (MIT). All licences are in LICENSES.txt.</p><p class="note">Speed now: <b id="fps">' + fpsTxt() + '</b></p></div><div class="row">' + btn('privacy', 'Privacy Policy', 'mini', 'shield') + '</div>'); };
+  A.about = function () { flat('about', 'About', 'info', '<div class="panel center"><img class="spin" data-a="coin5" src="img/coin.webp" width="130" height="130" alt=""><h2>Price &amp; Pour Lemonade Stand</h2><p>Version ' + T.version + '. Made by HiProgress.</p><p>Find the best price. Learn supply and demand while you play.</p><p class="note">' + T.model + '</p><p class="note">People and dogs: Microsoft Rocketbox (MIT). Houses, shops and cars: Gazebo models by Nate Koenig, Cole Biesemeyer and others (CC BY 3.0, changed). Trees: EZ-Tree by Daniel Greenheck (MIT). All licences are in LICENSES.txt.</p><p class="note">Speed now: <b id="fps">' + fpsTxt() + '</b></p></div><div class="row">' + btn('update', 'Check for update', 'mini', 'rewind') + btn('privacy', 'Privacy Policy', 'mini', 'shield') + '</div>'); };
   A.privacy = function () { flat('privacy', 'Privacy Policy', 'shield', '<div class="panel left"><p>This app is made by HiProgress.</p><p><b>No personal data.</b> The app has no login, no tracking and no analytics. Your progress and your name stay only on your phone. The same is true for your Price Detective notes.</p><p><b>Calendar.</b> The reminder is optional. The app opens your calendar with a ready event. It cannot read your calendar.</p><p><b>Internet.</b> The product strip loads pictures of HiProgress products from the internet. The picture server sees a normal picture request, as with every website.</p><p><b>Links.</b> A tap on a product opens products.hiprogress.com in your browser.</p><p><b>Delete.</b> Use Settings, then Start again, or remove the app.</p><p><b>Contact:</b> dmkrim@gmail.com</p></div>'); };
   var c5 = 0; A.coin5 = function () { if (++c5 === 5) { c5 = 0; S.seen.tester = 1; save(); toast('Test mode is in Settings now.'); } };
   A.close = function () { closeModal(); };
@@ -300,8 +300,23 @@
     var turn = null; window.addEventListener('pointermove', function (e) { if (turn !== null) { W.spin(e.clientX - turn); turn = e.clientX; return; } if (screen === 'crowd' && G && G.cl && G.cl.drag) { clSet(W.crowdLine.fromScreen(e.clientY - st.getBoundingClientRect().top)); G.cl.still = 0; } });
     ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { turn = null; if (G && G.cl) G.cl.drag = false; }); });
     window.addEventListener('resize', function () { W.resize(); setTimeout(function () { coinRect(); if ($('#sheet') && ['morning', 'guess', 'case', 'result'].indexOf(screen) >= 0) fit(); }, 60); });
-    document.addEventListener('visibilitychange', function () { Snd.sleep(document.hidden); if (document.hidden) { DU.leave(); if (screen === 'day' && !paused) A.pause(); } else DU.back(); });
+    document.addEventListener('visibilitychange', function () { Snd.sleep(document.hidden); if (document.hidden) { DU.leave(); if (screen === 'day' && !paused) A.pause(); } else { DU.back(); if (reg && Date.now() - regT > 36e5) { regT = Date.now(); reg.update().catch(function () {}); } } });
   }
+
+  /* ---------- updates: the new version is loaded quietly and starts only on the main screen ---------- */
+  var reg = null, regT = Date.now(), fresh2 = false, asked = false, gone = false;
+  /* sometimes the browser keeps a ready version waiting: then one restart of the page helps, never more than one */
+  var wait0 = 0; function stuck() { if (!reg || !reg.waiting) { wait0 = 0; return false; } wait0 = wait0 || Date.now(); if (Date.now() - wait0 < 12000) return false; try { if (sessionStorage.ppwait) return false; sessionStorage.ppwait = '1'; } catch (e) { return false; } return true; }
+  function renew() { if (gone || document.hidden || !$('#modal').hidden || !(screen === 'home' || (asked && screen === 'about')) || !(fresh2 || stuck())) return; if (screen === 'home' || (asked && screen === 'about')) { gone = true; save(); location.reload(); } }
+  function updates() {
+    var sw = navigator.serviceWorker, had = !!sw.controller; sw.addEventListener('controllerchange', function () { if (!had) { had = true; return; } fresh2 = true; });
+    setInterval(renew, 2000); sw.register('sw.js').then(function (r) { reg = r; }).catch(function () {});
+  }
+  function news() { if (S.ver === T.version) return; try { sessionStorage.removeItem('ppwait'); } catch (e) {} var old = S.ver || S.day > 1; S.ver = T.version; save(); if (old) setTimeout(function () { toast('The game was updated to ' + T.version + '.'); }, 1800); }
+  A.update = function () {
+    if (!reg) { toast('Updates do not work here.'); return; } if (fresh2) { asked = true; renew(); return; } if (!navigator.onLine) { toast('No internet now. Try again later.'); return; }
+    toast('Looking for a new version...'); regT = Date.now(); reg.update().then(function (r) { r = r || reg; var w = r.installing || r.waiting; if (!w) { if (!fresh2) toast('You have the newest version, ' + T.version + '.'); return; } asked = true; toast('New version found. Loading...'); w.addEventListener('statechange', function () { if (w.state === 'redundant') { asked = false; toast('The update did not finish. Try again later.'); } }); }).catch(function () { toast('Could not check now. Try again later.'); });
+  };
 
   var DU = DailyUI({ A: A, S: function () { return S; }, screen: function () { return screen; }, ic: ic, btn: btn, flat: flat, go: go, ui: ui, modal: modal, closeModal: closeModal, toast: toast, save: save, top: top, esc: esc, stars: stars, total: total, day: day, labels: labels });
 
@@ -316,8 +331,8 @@
     var soft = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('soft', !!soft); sets(); top();
     var bar = $('#sbar u'), set = function (p) { bar.style.width = p + '%'; }; set(25);
     var fonts = document.fonts ? Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('700 16px Nunito')]).catch(function () {}) : Promise.resolve();
-    fonts.then(function () { set(50); return new Promise(function (r) { setTimeout(r, 30); }); }).then(function () { return W.init($('#gl')); }).then(function () { W.soft(soft); set(100); initInput(); Strip.init(); DU.look(); A.home(); DU.badge(); setTimeout(DU.back, 1400); requestAnimationFrame(loop); setTimeout(function () { $('#splash').classList.add('bye'); setTimeout(function () { var s = $('#splash'); if (s) s.remove(); }, 600); }, 500); window.PP.ready = true; }).catch(function (e) { console.error(e); $('#sbar').outerHTML = '<p>This phone cannot start 3D graphics. Please update Chrome and Android System WebView.</p>'; });
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+    fonts.then(function () { set(50); return new Promise(function (r) { setTimeout(r, 30); }); }).then(function () { return W.init($('#gl')); }).then(function () { W.soft(soft); set(100); initInput(); Strip.init(); DU.look(); A.home(); DU.badge(); setTimeout(DU.back, 1400); news(); requestAnimationFrame(loop); setTimeout(function () { $('#splash').classList.add('bye'); setTimeout(function () { var s = $('#splash'); if (s) s.remove(); }, 600); }, 500); window.PP.ready = true; }).catch(function (e) { console.error(e); $('#sbar').outerHTML = '<p>This phone cannot start 3D graphics. Please update Chrome and Android System WebView.</p>'; });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') updates();
   }
   start();
 })();
