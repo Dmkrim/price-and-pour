@@ -129,7 +129,7 @@
     setTimeout(fit, 20);
   }
   function fit() { var s = $('#sheet'); W.pad(s ? Math.min(s.offsetHeight, $('#stage').offsetHeight * .62) : 0, 0); }
-  function lim(k) { return k === 'price' ? [G.lo, G.hi, E.STEP] : k === 'guess' ? [0, G.plan.cups, 1] : k === 'case' ? [1, G.cs.maxPrice, 1] : [1, G.mx, 1]; }
+  function lim(k) { return k === 'price' ? [G.lo, G.hi, E.STEP] : k === 'guess' ? [0, G.plan.cups, 1] : k === 'case' ? [G.cs.step || 1, G.cs.maxPrice, G.cs.step || 1] : [1, G.mx, 1]; }
   function bind() { document.querySelectorAll('#ui input[type=range]').forEach(function (r) { var k = r.dataset.k, l = lim(k); r.min = l[0]; r.max = l[1]; r.step = l[2]; r.value = val(k); shade(r); }); }
   function shade(r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min || 1) * 100 + '%'); }
   function val(k) { return k === 'guess' ? G.guess : k === 'case' ? G.casePrice : G.plan[k]; }
@@ -194,8 +194,8 @@
   A.after = function () { if (G.d.crowdLine === 'none') return afterCrowd(); crowd(G.d.crowdLine === 'full'); };
   /* ---------- Crowd Line ---------- */
   function crowd(full, cs) {
-    go('crowd'); var c = cs ? E.expected({ people: cs.people, lo: cs.lo, hi: cs.hi }, 50, 0).map(function (t, i) { return { top: t, look: i * 7919 + 13 }; }) : G.run.crowd, cost = cs ? cs.cost : G.r.unit, day = cs ? { maxPrice: cs.maxPrice } : G.d;
-    var ps = cs ? Array.from({ length: cs.maxPrice }, function (_, i) { return i + 1; }) : E.prices(day), best = null; ps.forEach(function (p) { var v = E.profitAt(c, p, cost); if (!best || v > best.v + 1e-9) best = { p: p, v: v }; });
+    go('crowd'); var c = cs ? E.expected({ people: cs.people, lo: cs.lo, hi: cs.hi }, 50, 0).map(function (t, i) { return { top: t.top, m: t.m, k: t.k, look: i * 7919 + 13 }; }) : G.run.crowd, cost = cs ? cs.cost : G.r.unit, day = cs ? { maxPrice: cs.maxPrice } : G.d;
+    var ps = cs ? Array.from({ length: Math.floor(cs.maxPrice / (cs.step || 1)) }, function (_, i) { return (i + 1) * (cs.step || 1); }) : E.prices(day), best = null; ps.forEach(function (p) { var v = E.profitAt(c, p, cost); if (!best || v > best.v + 1e-9) best = { p: p, v: v }; });
     var ad = cs ? 0 : E.r2(G.r.other - G.r.fee - E.orderGain(G.up, G.plan));
     G.cl = { c: c, cost: cost, ad: ad, step: cs ? cs.step || 1 : E.STEP, min: ps[0], max: Math.min(ps[ps.length - 1], Math.ceil(Math.max(c.reduce(function (a, b) { return Math.max(a, b.top); }, 0), cost) / (cs ? 1 : E.STEP)) * (cs ? 1 : E.STEP)), best: best, mine: cs ? G.casePrice : G.r.price, price: cs ? G.casePrice : G.r.price, cs: cs, full: full, still: 0, moved: false, found: false, ready: false };
     G.cl.price = Math.min(G.cl.price, G.cl.max);
@@ -266,7 +266,7 @@
   A.cmpok = function () { var a = G.first.r, b = G.r, better = b.stars > a.stars || (b.stars === a.stars && b.profit >= a.profit); if (!better) { G.r = a; G.plan = Object.assign({}, G.first.plan); G.run = E.play(G.up, G.plan, { seed: G.seed, rep: G.rep, goalDay: G.d }); } G.r2 = true; G.change = false; result(); };
 
   /* ---------- real-life case ---------- */
-  function caseStart(cs) { var t = T.cases[cs.id]; G.cs = cs; G.casePrice = Math.round(cs.cost * 1.2); go('case'); W.mode('morning'); W.towers.hide(); ui('<div class="sheet res" id="sheet"><div class="center">' + ic(t.icon, 96) + '</div><h2>' + t.title + '</h2><p>' + t.who + '</p><p><b>' + t.ask + '</b></p>' + ctl('case', 'price', 'Your price', '$' + G.casePrice) + btn('casego', 'Check with the crowd', 'yes', 'crowd') + '</div>', 'bottom scroll'); bind(); fit(); }
+  function caseStart(cs) { var t = T.cases[cs.id]; G.cs = cs; G.casePrice = Math.round(cs.cost * 1.2 / (cs.step || 1)) * (cs.step || 1); go('case'); W.mode('morning'); W.towers.hide(); ui('<div class="sheet res" id="sheet"><div class="center">' + ic(t.icon, 96) + '</div><h2>' + t.title + '</h2><p>' + t.who + '</p><p><b>' + t.ask + '</b></p>' + ctl('case', 'price', 'Your price', '$' + G.casePrice) + btn('casego', 'Check with the crowd', 'yes', 'crowd') + '</div>', 'bottom scroll'); bind(); fit(); }
   A.casego = function () { crowd(true, G.cs); };
   function caseEnd() { var cs = G.cs, t = T.cases[cs.id]; W.crowdLine.close(); go('case'); S.cases[cs.id] = 1; S.cash = E.r2(S.cash + 5); S.skill.demand = Math.min(100, S.skill.demand + 3); save(); top(); W.mode('towers'); W.time(1.1, true); ui('<div class="sheet res" id="sheet"><div class="center">' + ic(t.icon, 96) + '</div><h2>One more thing</h2><p>' + t.end + '</p><p class="tip">' + ic('check', 36) + '<span><b>' + t.today + '</b></span></p><p class="note">' + T.model + '</p><p class="plus">' + ic('gift', 28) + '+$5 for helping</p>' + btn('casenext', G.id === 100 ? 'Open the tower' : 'Go to ' + T.loc[LEVELS[G.id].loc - 1], 'yes', G.id === 100 ? 'tower' : 'play') + '</div>', 'bottom scroll'); fit(); Snd.play('win'); }
   A.casenext = function () { if (G.id >= 100) return A.tower(); day(G.id + 1); };
